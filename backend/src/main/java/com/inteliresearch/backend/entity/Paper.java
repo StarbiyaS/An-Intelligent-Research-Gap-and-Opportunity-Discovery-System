@@ -1,11 +1,9 @@
 package com.inteliresearch.backend.entity;
 
-
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "papers")
-
 public class Paper {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,6 +17,8 @@ public class Paper {
     private String abstractText;
 
     private String url;
+
+    private String topic;
 
     public Long getId() {
         return id;
@@ -74,5 +74,13 @@ public class Paper {
 
     public void setUrl(String url) {
         this.url = url;
+    }
+
+    public String getTopic() {
+        return topic;
+    }
+
+    public void setTopic(String topic) {
+        this.topic = topic;
     }
 }

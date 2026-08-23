@@ -40,6 +40,7 @@ public class PaperSearchService {
                 paper.setYear(ssPaper.getYear());
                 paper.setUrl(ssPaper.getUrl());
                 paper.setSource("Semantic Scholar");
+                paper.setTopic(topic);
 
                 if (ssPaper.getAuthors() != null) {
                     String authorNames = ssPaper.getAuthors().stream()

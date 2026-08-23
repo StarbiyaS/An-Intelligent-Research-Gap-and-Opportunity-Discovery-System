@@ -92,7 +92,7 @@ public class LimitationExtractionService {
         GeminiRequest request = new GeminiRequest(prompt);
 
         GeminiResponse response = restClient.post()
-                .uri("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent")
+                .uri("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
                 .header("x-goog-api-key", geminiApiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -123,11 +123,17 @@ public class LimitationExtractionService {
         return found;
     }
 
-    // ===== LLM-BASED METHOD ACROSS MULTIPLE PAPERS (resilient) =====
+    // ===== LLM-BASED METHOD ACROSS MULTIPLE PAPERS (resilient + skips already-processed) =====
     public List<Limitation> extractLimitationsForAllPapers(List<Paper> papers) {
         List<Limitation> allLimitations = new ArrayList<>();
 
         for (Paper paper : papers) {
+            List<Limitation> existing = limitationRepository.findByPaperId(paper.getId());
+            if (!existing.isEmpty()) {
+                System.out.println("Skipping paper id " + paper.getId() + " - already has " + existing.size() + " limitation(s) saved.");
+                continue;
+            }
+
             try {
                 List<Limitation> paperLimitations = extractLimitationsWithLLM(paper);
                 allLimitations.addAll(paperLimitations);

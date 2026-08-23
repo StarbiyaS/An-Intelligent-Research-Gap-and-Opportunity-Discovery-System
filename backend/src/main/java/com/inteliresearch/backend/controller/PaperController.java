@@ -1,11 +1,13 @@
 package com.inteliresearch.backend.controller;
 
+import com.inteliresearch.backend.dto.LimitationCluster;
 import com.inteliresearch.backend.entity.Limitation;
 import com.inteliresearch.backend.entity.Paper;
 import com.inteliresearch.backend.repository.PaperRepository;
+import com.inteliresearch.backend.service.ArxivSearchService;
+import com.inteliresearch.backend.service.LimitationClusteringService;
 import com.inteliresearch.backend.service.LimitationExtractionService;
 import com.inteliresearch.backend.service.PaperSearchService;
-import com.inteliresearch.backend.service.ArxivSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,6 +28,9 @@ public class PaperController {
 
     @Autowired
     private LimitationExtractionService limitationExtractionService;
+
+    @Autowired
+    private LimitationClusteringService limitationClusteringService;
 
     @PostMapping
     public Paper createPaper(@RequestBody Paper paper) {
@@ -65,5 +70,10 @@ public class PaperController {
     public List<Limitation> extractAllLimitations() {
         List<Paper> allPapers = paperRepository.findAll();
         return limitationExtractionService.extractLimitationsForAllPapers(allPapers);
+    }
+
+    @GetMapping("/cluster-limitations")
+    public List<LimitationCluster> clusterLimitations(@RequestParam String topic) {
+        return limitationClusteringService.clusterLimitationsForTopic(topic);
     }
 }

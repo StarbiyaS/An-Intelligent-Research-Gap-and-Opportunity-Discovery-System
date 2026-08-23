@@ -43,6 +43,7 @@ public class ArxivSearchService {
                 paper.setAbstractText(entry.getSummary() != null ? entry.getSummary().trim() : null);
                 paper.setUrl(entry.getId());
                 paper.setSource("arXiv");
+                paper.setTopic(topic);
 
                 if (entry.getPublished() != null && entry.getPublished().length() >= 4) {
                     String yearStr = entry.getPublished().substring(0, 4);
