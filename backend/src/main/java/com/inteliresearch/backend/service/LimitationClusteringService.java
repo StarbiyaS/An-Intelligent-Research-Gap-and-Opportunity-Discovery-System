@@ -6,8 +6,10 @@ import com.inteliresearch.backend.dto.GeminiResponse;
 import com.inteliresearch.backend.dto.LimitationCluster;
 import com.inteliresearch.backend.entity.Limitation;
 import com.inteliresearch.backend.entity.Paper;
+import com.inteliresearch.backend.entity.ResearchGap;
 import com.inteliresearch.backend.repository.LimitationRepository;
 import com.inteliresearch.backend.repository.PaperRepository;
+import com.inteliresearch.backend.repository.ResearchGapRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -25,6 +27,9 @@ public class LimitationClusteringService {
 
     @Autowired
     private LimitationRepository limitationRepository;
+
+    @Autowired
+    private ResearchGapRepository researchGapRepository;
 
     @Value("${gemini.api.key}")
     private String geminiApiKey;
@@ -100,9 +105,39 @@ public class LimitationClusteringService {
             } catch (Exception e) {
                 System.out.println("Failed to parse clustering response: " + e.getMessage());
                 System.out.println("Raw response was: " + rawText);
+                return clusters;
             }
         }
 
+        saveClustersAsResearchGaps(topic, clusters, papers);
+
         return clusters;
+    }
+
+    private void saveClustersAsResearchGaps(String topic, List<LimitationCluster> clusters, List<Paper> allTopicPapers) {
+
+        List<ResearchGap> existingGaps = researchGapRepository.findByTopic(topic);
+        researchGapRepository.deleteAll(existingGaps);
+
+        for (LimitationCluster cluster : clusters) {
+            List<Paper> supportingPapers = new ArrayList<>();
+
+            for (Long paperId : cluster.getPaperIds()) {
+                for (Paper paper : allTopicPapers) {
+                    if (paper.getId().equals(paperId)) {
+                        supportingPapers.add(paper);
+                        break;
+                    }
+                }
+            }
+
+            ResearchGap gap = new ResearchGap();
+            gap.setTopic(topic);
+            gap.setDescription(cluster.getCategory());
+            gap.setEvidenceCount(supportingPapers.size());
+            gap.setSupportingPapers(supportingPapers);
+
+            researchGapRepository.save(gap);
+        }
     }
 }
