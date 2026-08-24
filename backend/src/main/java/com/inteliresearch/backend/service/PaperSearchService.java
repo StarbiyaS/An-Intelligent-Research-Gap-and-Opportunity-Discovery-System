@@ -34,6 +34,11 @@ public class PaperSearchService {
 
         if (response != null && response.getData() != null) {
             for (SemanticScholarPaper ssPaper : response.getData()) {
+
+                if (ssPaper.getUrl() != null && paperRepository.findByUrl(ssPaper.getUrl()).isPresent()) {
+                    continue; // skip papers we've already saved
+                }
+
                 Paper paper = new Paper();
                 paper.setTitle(ssPaper.getTitle());
                 paper.setAbstractText(ssPaper.getAbstractText());

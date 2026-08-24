@@ -38,6 +38,11 @@ public class ArxivSearchService {
 
         if (feed != null && feed.getEntries() != null) {
             for (ArxivEntry entry : feed.getEntries()) {
+
+                if (entry.getId() != null && paperRepository.findByUrl(entry.getId()).isPresent()) {
+                    continue; // skip papers we've already saved
+                }
+
                 Paper paper = new Paper();
                 paper.setTitle(entry.getTitle() != null ? entry.getTitle().trim() : null);
                 paper.setAbstractText(entry.getSummary() != null ? entry.getSummary().trim() : null);

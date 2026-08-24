@@ -103,4 +103,26 @@ public class PaperController {
     public List<ResearchGap> explainGaps(@RequestParam String topic) {
         return gapExplanationService.explainGapsForTopic(topic);
     }
+    @PostMapping("/full-pipeline")
+    public List<ResearchGap> runFullPipeline(@RequestParam String topic) {
+
+        // Step 1: Retrieve papers from arXiv only (Semantic Scholar has a strict rate limit)
+        arxivSearchService.searchAndSavePapers(topic);
+
+        // Step 2: Extract limitations (skips already-processed papers automatically)
+        List<Paper> allPapers = paperRepository.findAll();
+        limitationExtractionService.extractLimitationsForAllPapers(allPapers);
+
+        // Step 3: Cluster limitations into research gaps
+        limitationClusteringService.clusterLimitationsForTopic(topic);
+
+        // Step 4: Score the gaps
+        opportunityScoringService.scoreGapsForTopic(topic);
+
+        // Step 5: Generate explanations
+        gapExplanationService.explainGapsForTopic(topic);
+
+        // Step 6: Return the final, complete result
+        return researchGapRepository.findByTopic(topic);
+    }
 }

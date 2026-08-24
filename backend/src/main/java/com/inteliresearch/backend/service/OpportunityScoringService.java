@@ -46,7 +46,7 @@ public class OpportunityScoringService {
             }
 
             try {
-                Thread.sleep(1000);
+                Thread.sleep(5000);  // Gemini free tier allows only 15 requests/minute
             } catch (InterruptedException ignored) {
             }
         }
