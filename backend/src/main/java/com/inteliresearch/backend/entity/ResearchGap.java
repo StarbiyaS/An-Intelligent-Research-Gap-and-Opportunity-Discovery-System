@@ -26,6 +26,13 @@ public class ResearchGap {
     )
     private List<Paper> supportingPapers;
 
+    // ===== Opportunity scoring fields (1-10 scale) =====
+    private Double evidenceScore;
+    private Double noveltyScore;
+    private Double impactScore;
+    private Double feasibilityScore;
+    private Double overallScore;
+
     public Long getId() {
         return id;
     }
@@ -64,5 +71,55 @@ public class ResearchGap {
 
     public void setSupportingPapers(List<Paper> supportingPapers) {
         this.supportingPapers = supportingPapers;
+    }
+
+    public Double getEvidenceScore() {
+        return evidenceScore;
+    }
+
+    public void setEvidenceScore(Double evidenceScore) {
+        this.evidenceScore = evidenceScore;
+    }
+
+    public Double getNoveltyScore() {
+        return noveltyScore;
+    }
+
+    public void setNoveltyScore(Double noveltyScore) {
+        this.noveltyScore = noveltyScore;
+    }
+
+    public Double getImpactScore() {
+        return impactScore;
+    }
+
+    public void setImpactScore(Double impactScore) {
+        this.impactScore = impactScore;
+    }
+
+    public Double getFeasibilityScore() {
+        return feasibilityScore;
+    }
+
+    public void setFeasibilityScore(Double feasibilityScore) {
+        this.feasibilityScore = feasibilityScore;
+    }
+
+    public Double getOverallScore() {
+        return overallScore;
+    }
+
+    public void setOverallScore(Double overallScore) {
+        this.overallScore = overallScore;
+    }
+    @Column(columnDefinition = "TEXT")
+    private String explanation;
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String explanation) {
+        this.explanation = explanation;
     }
 }

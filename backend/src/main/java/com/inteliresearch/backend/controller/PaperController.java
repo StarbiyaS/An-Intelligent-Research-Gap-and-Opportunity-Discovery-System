@@ -3,13 +3,17 @@ package com.inteliresearch.backend.controller;
 import com.inteliresearch.backend.dto.LimitationCluster;
 import com.inteliresearch.backend.entity.Limitation;
 import com.inteliresearch.backend.entity.Paper;
+import com.inteliresearch.backend.entity.ResearchGap;
 import com.inteliresearch.backend.repository.PaperRepository;
+import com.inteliresearch.backend.repository.ResearchGapRepository;
 import com.inteliresearch.backend.service.ArxivSearchService;
 import com.inteliresearch.backend.service.LimitationClusteringService;
 import com.inteliresearch.backend.service.LimitationExtractionService;
+import com.inteliresearch.backend.service.OpportunityScoringService;
 import com.inteliresearch.backend.service.PaperSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import com.inteliresearch.backend.service.GapExplanationService;
 
 import java.util.List;
 
@@ -31,6 +35,15 @@ public class PaperController {
 
     @Autowired
     private LimitationClusteringService limitationClusteringService;
+
+    @Autowired
+    private ResearchGapRepository researchGapRepository;
+
+    @Autowired
+    private OpportunityScoringService opportunityScoringService;
+
+    @Autowired
+    private GapExplanationService gapExplanationService;
 
     @PostMapping
     public Paper createPaper(@RequestBody Paper paper) {
@@ -75,5 +88,19 @@ public class PaperController {
     @GetMapping("/cluster-limitations")
     public List<LimitationCluster> clusterLimitations(@RequestParam String topic) {
         return limitationClusteringService.clusterLimitationsForTopic(topic);
+    }
+
+    @GetMapping("/research-gaps")
+    public List<ResearchGap> getResearchGaps(@RequestParam String topic) {
+        return researchGapRepository.findByTopic(topic);
+    }
+
+    @PostMapping("/score-gaps")
+    public List<ResearchGap> scoreGaps(@RequestParam String topic) {
+        return opportunityScoringService.scoreGapsForTopic(topic);
+    }
+    @PostMapping("/explain-gaps")
+    public List<ResearchGap> explainGaps(@RequestParam String topic) {
+        return gapExplanationService.explainGapsForTopic(topic);
     }
 }
